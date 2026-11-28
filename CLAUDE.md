@@ -69,6 +69,8 @@ For verbose, wide investigation (sweeping many files, tracing call paths), dispa
 
 Invoke with `/skill-name`. Key skills: `/plan-feature`, `/frontend-design-system` (design system, brand and UI before screens), `/commit`, `/pr`, `/review`, `/review-board` (multi-wave SERB plan review), `/tdd-workflow`, `/systematic-debugging`, `/verification-before-completion`, `/multi-agent-orchestration`, `/evaluator-optimizer`, `/ralph-loop`, `/work-recording`. Full list in `.claude/skills/`.
 
+Workflow skills, layered on the Operating Standard (`docs/WORKFLOW-SKILLS.md`): `/ponytail` (smallest working code), `/claude-mem` (keeps `PROJECT_CONTEXT.md` current), `/napkin` (reads and appends `mistakes.log`), `/founder-skill` (brutal board review of an idea). They compose: "use ponytail + claude-mem".
+
 ## Work records and methodology
 
 Work records live in `docs/workrecords/work-record-YYYY-MM-DD.md`. Read at session start, update throughout. For every task: understand context, assess current state, plan (root cause, all instances, rollback), execute one verifiable change at a time, verify comprehensively (test the fix and related systems), then document.
