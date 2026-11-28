@@ -12,3 +12,5 @@ Every model tier working in this repo operates to the same contract:
 6. **Disclose every honest finding, uncapped.** Never trim the long tail to look tidy.
 
 When a lower tier under-performs on one of these, inject the matching tuning snippet from `.claude/standards/OPERATING-STANDARD.md` §12 into that dispatch. Where this standard and a stricter project rule disagree, the stricter project rule wins on forbidden-pattern lists; this standard governs the behavioral contract.
+
+**Workflow skills are part of this standard, beneath it.** `ponytail` (pillar 5 for code), `claude-mem` (repo memory in `PROJECT_CONTEXT.md`), `napkin` (`mistakes.log`, read before code) and `founder-skill` (idea critique) make the contract concrete for specific tasks. When a project has `PROJECT_CONTEXT.md` or `mistakes.log`, read them before acting. On any conflict, this standard and the project's P0 rules win. See `docs/WORKFLOW-SKILLS.md`.
