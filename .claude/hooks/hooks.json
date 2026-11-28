@@ -1,27 +1,37 @@
 {
-  "//": "Plugin-mode hook wiring. Used when this kit is installed as a Claude Code plugin (referenced by .claude-plugin/plugin.json). Mirrors the hooks block in .claude/settings.json but resolves paths via ${CLAUDE_PLUGIN_ROOT}. In scaffold mode (copying .claude/ into a project) the settings.json hooks block is what runs; this file is for plugin installs.",
-  "PreToolUse": [
-    {
-      "matcher": "Write|Edit|NotebookEdit",
-      "hooks": [
-        { "type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/file-guard.py\"" }
-      ]
-    }
-  ],
-  "PostToolUse": [
-    {
-      "matcher": "Write|Edit",
-      "hooks": [
-        { "type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/auto-format.py\"" }
-      ]
-    }
-  ],
-  "Stop": [
-    {
-      "matcher": "",
-      "hooks": [
-        { "type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/verification-gate.py\"" }
-      ]
-    }
-  ]
+  "description": "Plugin-mode hook wiring. Used when this kit is installed as a Claude Code plugin (referenced by .claude-plugin/plugin.json). Mirrors the hooks block in .claude/settings.json but resolves paths via ${CLAUDE_PLUGIN_ROOT}. In scaffold mode (copying .claude/ into a project) the settings.json hooks block is what runs; this file is for plugin installs. Python hooks run through py.sh so they work where only python3 (macOS) or only python (Windows) exists.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/session-context.sh\"" }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/py.sh\" \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/file-guard.py\"" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/py.sh\" \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/auto-format.py\"" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/py.sh\" \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/verification-gate.py\"" }
+        ]
+      }
+    ]
+  }
 }
