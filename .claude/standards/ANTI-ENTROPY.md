@@ -191,11 +191,36 @@ Documentation drifts faster than code rots. Three defenses:
 
 ---
 
+## Rule 9: DRY, Measured by Knowledge, Not by Text
+
+"Every piece of knowledge must have a single, unambiguous, authoritative representation within a system" (Hunt and Thomas, *The Pragmatic Programmer*, 1999). DRY is about KNOWLEDGE: a business rule, a threshold, a URL, a status set, a validation schema, a type. It is not about text that happens to look alike.
+
+**1. Search before you write.** Before adding a helper, type, constant, validation schema, config key, error class or API client, look for the existing one: the `codemap` skill when a code map is installed, then a grep. The most common DRY failure in agent-written code is not copy-paste; it is re-implementing something that already exists because nobody looked. Reuse beats re-create.
+
+**2. One source of truth per piece of knowledge.** When one fact lives in two places they drift, and the drift is silent. Record where each kind of knowledge lives, and follow it:
+
+| Knowledge | Single source | Why |
+|---|---|---|
+| Backend base URLs a frontend calls | one service map module in the frontend `[CUSTOMIZE: path]` | Several competing maps of the same URLs drift apart silently |
+| An environment-dependent permission (for example "may this environment display a test code") | one named predicate `[CUSTOMIZE: path]` | Callers ask the predicate and never read the flags directly |
+| A request's shape | the validation schema, with its type derived from it (for example `z.infer`) | A hand-written type beside a schema is a second copy |
+
+**3. Extract on the third repetition, not the second.** First time, write it. Second time, notice it. Third time, or the moment two copies must change together, extract. Two occurrences rarely reveal the right abstraction, and a wrong abstraction costs more than the duplication it removed ("duplication is far cheaper than the wrong abstraction", Sandi Metz, 2016).
+
+**4. Coincidence is not duplication.** Two blocks that read the same but encode different rules must stay separate, because they are meant to diverge. A measured example: two verification thresholds for two different flows (first enrollment and account recovery) were split apart after one shared number had treated two different risks as one. Ask "if one changes, must the other?" If not, it is coincidence, and merging it couples two decisions the business keeps apart.
+
+**5. When two copies are unavoidable, make them prove they agree.** Across repositories, runtimes or languages a single source is sometimes impossible: a contract definition and its consumer in another language, a status set that a backend service and a frontend both must know. There, a check that the copies match is the substitute: a small gate script `[CUSTOMIZE: path]` that loads both copies and fails when they differ. An unchecked second copy is a future bug with a delay on it.
+
+**6. Tests are DAMP, not DRY.** A test must read top to bottom and show what it checks. Share builders and fixtures; do not hide assertions behind shared helpers, where a reader cannot see what failed.
+
+---
+
 ## Tensions With Other Rules
 
 - **Boy Scout vs file-by-file commits** (`git-workflow.md`): small in-place cleanups ship inside the feature commit; larger restructures get their own `refactor(scope):` commit in the same PR.
 - **Dead-code analyzer aggressiveness vs speculative generality**: if an export has no consumer TODAY and no ADR references it, delete. YAGNI in tool form.
 - **Hotspot refactor vs velocity cap**: cap hotspot fold-ins to BLOCKING and CRITICAL findings; MEDIUM findings become tracked carry-forwards in the project's debt register.
+- **DRY vs "simplest thing that works" and YAGNI** (`.claude/rules/operating-standard.md` item 5, and the dead-code analyzer above): they meet at Rule 9's third-repetition line. Reusing an existing helper is always the simplest thing. Building a NEW abstraction for two occurrences is speculative generality. Extract when knowledge repeats a third time or two copies must change together, and not before.
 - **Comment deletion vs existing comments**: rename in this commit, delete the compensating comment in the same commit. Do not bulk-delete comments without renames; that loses information.
 
 ---
@@ -209,6 +234,7 @@ Documentation drifts faster than code rots. Three defenses:
 - [ ] If I refactored a use case with thin coverage, did I write characterization tests first (Rule 5)?
 - [ ] If a reviewer cites an anti-pattern name from Rule 6, did I either fix it or write an ADR justifying it?
 - [ ] If documentation referenced what I changed, did I update it in the same PR (Rule 8)?
+- [ ] Before adding a helper, type, constant or schema, did I search for an existing one? Does every piece of knowledge I touched still live in exactly one place, or in two with a check that they agree (Rule 9)?
 
 ---
 

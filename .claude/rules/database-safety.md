@@ -125,6 +125,12 @@ Before any test, migration, reset, or maintenance operation against a database:
 - [ ] Does any new raw `TRUNCATE`/`DELETE FROM` in a test call `assertEphemeralTestDatabase()` first? (R4)
 - [ ] New role or URL switch: is the connection pooler's authentication configuration updated and reloaded BEFORE the switch? (R3)
 
+Long form of these four: `.claude/standards/DATABASE-SAFETY.md`.
+- [ ] A role or database window: closed only when the closure check passes? (R2)
+- [ ] Every destructive path calls the guard itself, outside any swallowing `try`? (R4)
+- [ ] After a from-zero run: ownership normalized to the migration role? (R3)
+- [ ] A new DSN credential: URL-safe, verified from inside the consumer? (R3)
+
 A destructive action missing any applicable box is forbidden.
 
 ---

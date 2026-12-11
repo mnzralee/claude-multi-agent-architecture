@@ -145,6 +145,10 @@ git commit -m "refactor(auth): simplify document type mapping"
 
 Each commit should be atomic and self-explanatory. A reviewer should be able to understand the intent of each change from the message alone, without reading the diff.
 
+### Shared Checkout (several sessions, one working tree)
+
+Commit by pathspec (`git commit -m "..." <file>`); sweep the index for orphans; count your own lines on a shared file; prove the pushed tree, not the gate's; never amend; pin SHAs before deferring; push and prove a submodule before its pointer. Full doctrine: `.claude/standards/GIT-SHARED-CHECKOUT.md`.
+
 ---
 
 ## Pull Request Process

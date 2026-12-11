@@ -16,6 +16,12 @@ Context is a finite resource. Manage it deliberately to maximize Claude Code's e
 
 Total always-loaded baseline target: under 60 KB. Above that, Claude begins ignoring instructions buried deep in the noise.
 
+Measurement (long form: `.claude/standards/CONTEXT-BUDGET.md`):
+- Never write a measured figure inside the tier it measures: recount (`wc -l -c CLAUDE.md`, the rule-byte loop in the standard), never retype.
+- Path-scoped rules that load together have their own ceiling; over it, cut as many bytes in the same commit, never a safety line, never raise the ceiling.
+- The absence of the instrument is not a pass.
+- Option: a short core file distilled from path-scoped rules.
+
 ---
 
 ## Lazy-Loaded Tier

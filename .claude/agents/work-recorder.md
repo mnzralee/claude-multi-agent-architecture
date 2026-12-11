@@ -369,15 +369,15 @@ Every session should end with reflection:
 
 ## Work Record File Location
 
-**Path pattern:** `docs/workrecords/work-record-YYYY-MM-DD.md`
-
-[CUSTOMIZE: Adjust the path to match your project's documentation layout. The default places records under `docs/workrecords/` at the repository root.]
-
-The work record path is scoped to the authoring developer. In a multi-developer setup, each developer writes to their own file or subdirectory. In a single-developer setup, a single file per date is sufficient.
+**Path:** `<dir>/work-record-YYYY-MM-DD.md` (UTC date). `<dir>` is the first of: `WORK_RECORD_DIR`; `docs/workrecords/<author>/` when it exists (required once two developers write); `docs/workrecords/` (the single-developer default). Same order as `.claude/rules/work-records.md` and its hook.
 
 ### Author Determination (REQUIRED)
 
-This agent does NOT auto-detect the author. The orchestrator MUST declare the authoring developer in every dispatch prompt. If the dispatch prompt does not include an explicit `author:` field, return a `pause_for_human` signal and refuse to write. Author identity must be declared explicitly; it cannot be inferred from filesystem ownership, git config, or session metadata in shared environments.
+This agent does NOT auto-detect the author. The orchestrator MUST declare `author:` in every dispatch prompt; without it, return `pause_for_human` and write nothing. Never infer the author from filesystem ownership, git config or session metadata.
+
+## Append Protocol
+
+Every write follows `.claude/standards/WORK-RECORDS.md` section 3 (target, check beside the write, `cat >>` only, commit proof, acceptance, failure modes). Without `Bash` (the default), return the block, path and stream heading for the orchestrator to append.
 
 ## Integration with Orchestrator
 

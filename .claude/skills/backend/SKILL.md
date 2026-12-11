@@ -742,7 +742,7 @@ A three-tier verification ladder keeps the feedback loop fast while still catchi
 | Pre-push | under 60s | `npm run verify` runs `lint`, `type-check`, and `test` workspace-wide |
 | CI | under 10min | Full repo lint + type-check + test + build + security-scan + dependency audit |
 
-Configure via your git-hooks tooling (for example Husky `pre-commit` and `pre-push`). `--no-verify` is reserved for genuine emergencies: fix the underlying error rather than bypass the gate.
+Configure via your git-hooks tooling (for example Husky `pre-commit` and `pre-push`). Fix the underlying error rather than bypass the gate. A `--no-verify` commit or push needs the owner's explicit go, asked for only after the proof is shown that the gate fails on debt already on the remote (the same gate run against `origin/<branch>` fails the same way without your change). The opt-in `.claude/hooks/git-guard.py` asks before any `--no-verify`.
 
 Empty-test packages must pass with no tests (for example `--passWithNoTests`). Manual scripts that are not real tests must not match the test glob; rename them (for example `*.manual-script.ts`) or move them out of the test directory.
 
@@ -768,7 +768,7 @@ The CI gate (lint, type-check, test, build, security-scan) and the local `npm ru
 - Imperative mood (`add`, not `added`).
 - Subject line at most 72 characters; the body explains why, not what.
 - Never commit secrets.
-- Follow your team's policy on AI attribution in commit messages.
+- No AI attribution in commit messages (`.claude/rules/git-workflow.md`, DON'T list).
 - Never use emojis in commit messages.
 
 ---

@@ -10,6 +10,8 @@ developer-bob writes to:   docs/workrecords/bob/work-record-YYYY-MM-DD.md
 NEVER:                      /root/, a shared docs/ root, or another developer's folder
 ```
 
+**Which directory**: the first of `WORK_RECORD_DIR`; `docs/workrecords/<author>/` when it exists; the flat `docs/workrecords/` (the default in `CLAUDE.md`, for a single developer only). Once a second developer writes, create the author folders: two people never share the flat layout. `work-recorder` and the opt-in gate hook use the same order.
+
 **Rule**: a work record's location is determined by its author, not by the feature, repo, or service the work touched. The storytelling convention below requires first-person singular ("I"); two developers cannot share an "I", so they cannot share a journal file.
 
 **Cross-developer coordination** happens at the architecture-decision-record (ADR) / plan layer, not by mingling daily journals. When two developers both make progress on the same calendar day, each writes their own work into their own dated file. Cross-references in prose are encouraged ("the other developer's stream also advanced today; see their journal at `docs/workrecords/<username>/work-record-YYYY-MM-DD.md`"), but the narrative voice never crosses files.
@@ -22,6 +24,7 @@ This rule depends on knowing which developer is the author of any given session.
 
 - At session start, the orchestrator's session context declares `author: <username>`.
 - Every work-recorder dispatch prompt must include an `author: <username>` field. The work-recorder agent is required to return `pause_for_human` if the dispatch prompt omits it.
+- Never say which session made a commit unless it said so (measured: four misattributions in one hour, all guessed from commit scope). Ask, or say you do not know.
 - Cross-references to another developer's journal are encouraged in prose, but never substitute for explicit author declaration in agent dispatch.
 
 If you are starting a session and the author identity is ambiguous, ask the user before writing anything to a work record. Never guess.
@@ -46,6 +49,8 @@ The unifying principle: the "I" in a journal entry is the journal owner. Other d
 ## CRITICAL: Never Overwrite, Always Append
 
 Work records are append-only logs. Once a section is written, it is never edited to remove or rewrite history.
+
+**File creation:** never a create-shaped write on a dated journal; `cat >>` creates it on first append; check existence right beside the write; anchor under your stream heading. Long form: `.claude/standards/WORK-RECORDS.md`.
 
 **Exception**: if a session's work record was left incomplete due to context limits, missing sections may be added in the next session with a note: "Added in next session, context limit prevented completion."
 
@@ -143,12 +148,13 @@ When one developer's dated file carries multiple parallel streams (same author, 
 5. **End-of-day deliverable summary table** (per work-recording skill)
 6. **Carry-forward items** for next session
 7. **Environment state** at session end (running services, known issues, any outstanding blockers)
+8. **References block, last**: the stream checklist, every document worked on by path, each repo's commit range for the day
 
 ---
 
 ## Continuous mid-session updates
 
-Append after every major milestone, decision, or discovery. Context decays with every passing hour. The richest narrative comes from writing while the reasoning is still fresh. Never batch storytelling at end of day.
+Append after every major milestone, decision, or discovery. Context decays with every passing hour. The richest narrative comes from writing while the reasoning is still fresh. Never batch storytelling at end of day. Who writes: the orchestrator between tool calls, or `work-recorder` beside a round; never a builder mid-round; nothing waits on a record.
 
 Practical triggers for mid-session updates:
 
@@ -157,6 +163,8 @@ Practical triggers for mid-session updates:
 - An unexpected bug or constraint is discovered
 - An agent or track completes a major work package
 - The user provides feedback that shifts approach
+
+Opt-in hook `.claude/hooks/work-record-and-livedoc-gate.py` warns when code commits land but the author's journal has not moved (needs `WORK_RECORD_AUTHOR`). It checks presence, never content: quiet proves only that the file was touched.
 
 ---
 

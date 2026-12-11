@@ -44,6 +44,8 @@ Each dispatched agent runs with the *minimum* tool set required for its task. Pe
 
 Acceptance criteria are *commands*, not English. Bad: "ensure tests pass". Good: `npx vitest run apps/svc-billing/src/application/use-cases/refund/ --reporter=verbose`. The orchestrator (or supervisor) re-runs the command after the agent reports and treats a non-zero exit as a failed dispatch, regardless of what the agent narrative claims.
 
+**Name the consumer, not the component.** A unit spec answers "does this behave correctly"; it cannot answer "is this mounted or called". Reachability is a brief property, not an agent property: in one measured wave, two lanes under the same brief structure got opposite outcomes because one brief happened to make the consumer visible. So the acceptance asserts that the consumer renders or calls the new unit (deleting the mount or call line must turn it red), with a control asserting a sibling is still present so a blind query fails too. Full shape: `.claude/skills/verification-integrity-sweep/references/hollow-green-checklist.md`, Shape 1.
+
 ---
 
 ## Show Your Work Rule
@@ -69,6 +71,20 @@ This follows the Aider model: conformance suites and reproducible test output ar
 Phantom files are a named failure mode in this rule's red-flag table: an agent reports creating or editing a file that is not on disk, or quotes a line count that does not match reality ([arxiv, Importing Phantoms](https://arxiv.org/html/2501.19012v1)). Every sub-agent COMPLETE claim that asserts a file was created or modified MUST therefore carry, per asserted path, the verbatim output of both `ls -la <path>` (existence + size + mtime) and `wc -l <path>` (real content of the claimed shape, not an empty or truncated stub). A file-asserting report missing either artifact is narrative-only and is rejected on the same bar as a missing commit SHA.
 
 The agent's pasted `ls`/`wc` block is NOT itself sufficient: a fabricated report can fabricate that block too. **The orchestrator MUST re-run `ls -la <path>` and `wc -l <path>` ITSELF, from its own scope, for every asserted path, before trusting the report.** If `ls` reports "No such file or directory" or `wc -l` disagrees materially with the claim, the file is a phantom and the dispatch is FAILED; invoke the Self-Correction Loop. This is the same trust-then-verify discipline the rule applies to commit SHAs and test output: the orchestrator re-runs the declared check rather than accepting the agent's narrative.
+
+---
+
+## Exhaustive Honest Disclosure (No Finding Cap)
+
+The converse of the Show Your Work Rule: that rule proves completion with artifacts, this one proves honesty by disclosing everything the work revealed. The anti-pattern is the implicit finding cap: reports drift toward a tidy, fixed number of caveats (often two, a drift flag and a carry-forward), and the consistency of that number across unrelated work packages is the tell. The count is a property of the writer rounding off, not of the work.
+
+1. **Enumerate ALL findings, uncapped.** Every sub-agent report and every orchestrator summary carries a findings section that lists every honest finding the work surfaced, with no implicit or explicit ceiling: zero, two or nine, whatever the work produced.
+2. **What counts as a finding.** Schema or contract drift (a field, enum, selector or signature that does not match the brief or the canonical source); a scope deviation, with the reason; an out-of-scope discovery (a bug, gap or risk noticed but not in this work package); a residual TODO or known-incomplete edge; a design alternative considered and rejected, with the reason; an unverifiable assumption; a weakened guarantee (a test that passes for a shallow reason, a mock that masks a real path); a latent risk for a later layer (deploy, migration, a frontend). When in doubt whether something is a finding, it is.
+3. **The orchestrator does not trim.** Relaying a sub-agent's findings, it may group or rank them by severity, but it never drops the long tail to look concise; dropping a finding in summary re-introduces the cap the agent avoided.
+4. **No tidy round numbers.** A report that would surface "two findings" is re-read with "what else did I notice and not write down?" until the list is exhausted, not until it looks balanced.
+5. **More disclosure is never penalized.** Nine honest findings beat two, even though the report reads as less finished: the nine exist whether or not they are written down, and the only question is whether the next person meets them in a review or in production.
+
+This strengthens the schema-drift row of the Premature Completion Red Flags table from "flag the drift" to "flag every drift and every other finding". The always-loaded form is `.claude/rules/operating-standard.md` item 6.
 
 ---
 
@@ -185,6 +201,56 @@ That is unsafe. Both journals live in the same git repo. Commits to either journ
 
 Operationally: orchestrators dispatching two work-recorders concurrently should configure both sub-agents to return their diffs without committing. The orchestrator (or supervisor) then performs the commits one at a time. This applies symmetrically when a single session has one work-recorder per developer (cross-developer collaboration scenarios).
 
+### The file set must be data, not prose
+
+"Verify disjoint file sets" is unenforceable while each seat's file set lives as prose inside its own brief string: three prose lists in three strings cannot be compared by anything, so the check degrades into re-reading three paragraphs and holding them in your head, which is exactly the task humans and models are worst at. A measured incident: an orchestrator that had just read this section dispatched three parallel seats whose file sets intersected on two files (it had written both lists itself), and the interrupted run left 13 type errors of interleaved half-work.
+
+So declare each seat's file set as data and assert on it before any dispatch. Workflow scripts are plain JavaScript, so this needs no filesystem and no import:
+
+```js
+function assertDisjoint(seats) {
+  const owner = new Map()
+  const clashes = []
+  for (const s of seats) {
+    for (const f of s.files) {
+      if (owner.has(f)) clashes.push(`${f}: ${owner.get(f)} and ${s.key}`)
+      else owner.set(f, s.key)
+    }
+  }
+  // Always-Serialize archetypes clash even with ONE claimant: the next wave will
+  // want them too, and a barrel edited mid-wave breaks every seat still running.
+  const ORM_SCHEMA_FILE = /\/db\/schema\.ts$/   // [CUSTOMIZE: the ORM schema file of your data layer]
+  const SERIAL = [/\/container\.ts$/, /\/index\.ts$/, ORM_SCHEMA_FILE,
+                  /eslint\.config\.js$/, /package\.json$/, /CLAUDE\.md$/,
+                  /\.claude\/rules\//, /workrecords\//]
+  for (const s of seats)
+    for (const f of s.files)
+      if (SERIAL.some((r) => r.test(f))) clashes.push(`${f}: Always-Serialize, claimed by ${s.key}`)
+  if (clashes.length) throw new Error(`file sets are not disjoint:\n  ${clashes.join('\n  ')}`)
+}
+
+const SEATS = [
+  { key: 'a', files: ['apps/x/repo.ts', 'apps/x/completeness.ts'], brief: `...` },
+  { key: 'b', files: ['apps/x/repo.ts'], brief: `...` },   // <- throws, correctly
+]
+assertDisjoint(SEATS)                      // BEFORE the first agent() call
+await parallel(SEATS.map((s) => () => agent(s.brief, { label: s.key })))
+```
+
+It fails before any tokens are spent, it names the file and both claimants, and it catches the Always-Serialize case that pairwise disjointness misses. When it throws, the fix is usually to MERGE, not to re-split: two seats needing the same file are one seat's work under two names, and in the measured recovery the merged seat was simpler to brief than either half. For programs, the `deliver-round` workflow (pack:delivery, where installed) already refuses overlapping lanes (`laneClaims`, every lane's `files` checked by exact path before any seat runs).
+
+### Correct in-progress state is indistinguishable from a defect
+
+In a shared checkout, correct in-progress state and incorrect finished state are the same bytes on disk, so a gate that judges the whole working tree cannot tell them apart, and the bill goes to whoever pushes next. Three measured instances within hours, on three mechanisms, each blocking a peer's push rather than the session that caused it:
+
+| Gate | What blocked it | The discipline being followed |
+|---|---|---|
+| type-check | a mid-TDD spec with incomplete fixtures | write the failing test first |
+| a register-integrity gate | a half-repaired register | repair entries one at a time |
+| a reachability gate | a mid-refactor export left with no caller | replace the mechanism before deleting the old one |
+
+Every session was right, and every gate was right. **No fix is proposed, deliberately:** per-seat worktree isolation is real but costs setup and disk and does nothing for a human session; gates that read the index instead of the working tree forfeit their purpose, since the working tree is what ships; an announced dirty-tree window is a protocol, not a mechanism, and is forgotten exactly when it matters. What works today and costs nothing: **tell the peer** whose file it is (two of the three instances closed in one message each), and brief TDD seats so a red test file is TYPE-COMPLETE while its assertions fail (the assertion makes it red, not a missing fixture field), reserving worktree isolation for seats that must break compilation, such as a signature change rippling through callers.
+
 ### ALWAYS-Serialize List (extended)
 
 - `**/container.ts` (DI container; central registry)
@@ -222,7 +288,7 @@ Before invoking any sub-agent:
 - [ ] Are acceptance criteria expressed as runnable commands?
 - [ ] Have I declared the agent's tool set explicitly?
 - [ ] Have I declared the agent's planned file list?
-- [ ] Does the planned file list collide with any other in-flight parallel agent?
+- [ ] Does the planned file list collide with any other in-flight parallel agent? (Declared as data and asserted with `assertDisjoint` or `laneClaims`, never compared by eye.)
 - [ ] **Will this agent's `git commit` execute while another in-flight agent has staged files in the same repo?** If yes, serialize the commit step (per Cross-Agent Race Avoidance, Tool-chain serialization).
 - [ ] Have I told the agent: NO push, NO work-record edit, NO destructive ops?
 - [ ] Will I re-run the acceptance command myself before accepting "done"?

@@ -95,16 +95,25 @@ prompt-writer -> supervisor: {
   "prompt": "[optimized, context-rich prompt]",
   "contextFiles": ["path/to/file1.ts", "path/to/file2.ts"],
   "planned_files": ["path/to/file1.ts", "path/to/file2.ts"],
-  "verification": ["npx tsc --noEmit", "your codegen command"],
+  "verification": [
+    "npm run type-check (the workspace's own type-check script: it covers every tsconfig project; `tsc -p` alone checks one)",
+    "the FULL test suite of every touched package, never a single file or subtree",
+    "node .claude/skills/preflight/scripts/preflight.mjs -- <planned_files>  (quote its summary line)",
+    "your codegen command (only when its input, for example the ORM schema, changed)"
+  ],
   "forbidden_actions": [
     "NO push", "NO work-record edit", "NO destructive ops",
-    "NO unused imports: import only symbols the code actually references"
+    "NO unused imports: import only symbols the code actually references",
+    "NO git commit --amend and NO bare `git commit` over the index: name the paths on the commit",
+    "NO fixing, committing or deleting another session's file to clear a red gate"
   ],
   "estimatedTokens": 800
 }
 ```
 
-`planned_files` is the declared set of files this agent will modify. The supervisor uses it for race detection (see Cross-Agent Race Avoidance below).
+`planned_files` is the declared set of files this agent will modify. The supervisor uses it for race detection (see Cross-Agent Race Avoidance below), and the agent passes the same list to preflight so a red is judged on its own files rather than on whatever else the shared tree carries.
+
+**The first three verification entries are the minimum, not examples.** Each exists because an agent reported green on less than the push gate checks: a type-check of one tsconfig project that skipped the test project, a single spec instead of the package suite, and no repository-level gate at all until somebody else's push tripped over the miss. A COMPLETE report quotes the preflight summary line verbatim; `exit 0` with gates EXCLUDED is not all green. The two git prohibitions are the shared-checkout rules of `.claude/standards/GIT-SHARED-CHECKOUT.md` sections 1 and 5; a red gate caused by another session's file is reported, never repaired by this agent.
 
 **Every tester and implementation (backend-impl / frontend-impl / any domain implementer) dispatch brief MUST explicitly forbid unused imports.** An agent that writes `import { A, B } from '...'` and references only `A` leaves dead code that a Boy Scout rule and a dead-code detector (for example `knip`) would flag, and on a strict workspace the unused import can fail lint and break the pre-push gate. Spell it out in the brief, do not assume the agent infers it: "import only symbols this code references; remove any import left unused after the edit." The orchestrator confirms by grepping the diff for imported-but-unreferenced symbols before accepting COMPLETE.
 
@@ -462,4 +471,4 @@ See `references/live-testing-infrastructure-and-gotchas.md` for the full table o
 
 ## Lessons Learned (running log)
 
-See `references/parallel-dispatch-lessons-learned.md` for the full running log of parallel-dispatch successes and failures.
+See `references/parallel-dispatch-lessons-learned.md` for the full running log of parallel-dispatch successes and failures, the orchestrator's own verification failures, and the harness preconditions to check before an impact-analysis dispatch.

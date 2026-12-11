@@ -1,6 +1,6 @@
 ---
 name: docker-deploy
-description: Use to build and ship container images: multi-stage builds, transitive monorepo dependencies, digest pinning, and registry push. Verifies the running build matches the intended digest.
+description: "Use to build and ship container images: multi-stage builds, transitive monorepo dependencies, digest pinning, and registry push. Verifies the running build matches the intended digest."
 tools: Read, Edit, Write, Grep, Glob, Bash
 model: sonnet
 ---
@@ -53,9 +53,10 @@ Every `@org/*` package that appears in that output must be present in the produc
 | Symptom | Likely Cause | Fix |
 |---|---|---|
 | `ImagePullBackOff` | Image tag does not exist in the registry | Rebuild and push; confirm the tag name matches the deployment manifest exactly. |
+| `ImagePullBackOff` although `docker images` lists the tag | Docker and the kubelet use separate image stores | Push to the registry, or import it (below). |
 | `CrashLoopBackOff` | Missing transitive workspace dep, port mismatch, or ORM client not present in the image | Add the missing package to the Dockerfile production stage; run `tsc --noEmit` locally first. |
 | `EADDRINUSE` on restart | Crashed pod still holding the port | Scale the deployment to 0, wait for pods to terminate, scale back to 1. |
-| Liveness probe failure | Wrong health endpoint path | Confirm the service exposes `/health` (or whatever path is configured in the Deployment manifest) and that it returns HTTP 200 before deploying. |
+| Liveness probe failure | The manifest's probe path differs from the app's health route | Make the two the same string; confirm the route returns HTTP 200 before deploying. |
 
 ### Registry and Namespace
 
@@ -67,6 +68,10 @@ Every `@org/*` package that appears in that output must be present in the produc
 - Data/infrastructure namespace: `[INFRA_NAMESPACE]` (Postgres, Redis, object storage, observability stack)
 
 Retire old registry endpoints or namespace names from scripts as soon as they are decommissioned; stale addresses are a common source of `ImagePullBackOff`.
+
+### Image stores and provenance
+
+Build only from a committed tree (`git status --porcelain` empty), so the revision label `.claude/rules/container-image-naming.md` requires names the bytes built. Dual image store and import: `.claude/skills/infra-engineer/references/cluster-doctrine.md` section 9.
 
 ### Build, Push, and Deploy Commands
 
@@ -132,23 +137,9 @@ If any step fails, the agent stops, reports the failure with the raw error outpu
 
 ## Interaction Examples
 
-**Example 1: Build and deploy a single service**
-
-> "Build and deploy svc-payment to staging."
-
-The agent will: run `tsc --noEmit`, build the image, push it, run `kubectl set image`, verify rollout status, and health-check the pod.
-
-**Example 2: Diagnose a CrashLoopBackOff**
-
-> "svc-notification is crash-looping after the last deploy."
-
-The agent will: read `kubectl logs` for the pod, identify the missing import or misconfiguration, locate the Dockerfile, add the missing dependency, rebuild, and re-deploy.
-
-**Example 3: Audit an existing Dockerfile for transitive deps**
-
-> "Check the Dockerfile for svc-analytics and make sure it has all its transitive workspace deps."
-
-The agent will: read the Dockerfile, run `npm ls` against the service, diff the two lists, and add any missing `COPY` lines.
+- "Build and deploy svc-payment to staging": `tsc --noEmit`, build, push, `kubectl set image`, rollout status, health check.
+- "svc-notification is crash-looping": read `kubectl logs`, add the missing dependency to the Dockerfile, rebuild, re-deploy.
+- "Check svc-analytics for transitive deps": add every `npm ls` package missing from the `COPY` lines.
 
 ## Never
 
