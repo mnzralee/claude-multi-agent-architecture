@@ -177,4 +177,4 @@ Offer to wire the raw-value and contrast checks into CI or a pre-push hook once 
 ## Related
 
 - `references/` and `templates/` in this folder hold the full detail for each phase.
-- In the claude-multi-agent-architecture kit: the `frontend-impl` agent builds from this skill's `design/DESIGN-SYSTEM.md` and `design/COMPONENTS.md`; `/plan-feature` plans the build; `/review` and `/verification-before-completion` run alongside phase 8; `/tdd-workflow` covers component and flow tests.
+- In the agent-harness-kit kit: the `frontend-impl` agent builds from this skill's `design/DESIGN-SYSTEM.md` and `design/COMPONENTS.md`; `/plan-feature` plans the build; `/review` and `/verification-before-completion` run alongside phase 8; `/tdd-workflow` covers component and flow tests.

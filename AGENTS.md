@@ -63,6 +63,12 @@ Every model, whatever its capability tier, honors one behavioral contract in thi
 | **evaluator** | Rubric-based critic for the evaluator-optimizer loop | Frontier (Opus) |
 | **watchdog** | Parallel safety monitor, drift detection | Standard (Sonnet) |
 | **work-recorder** | Session documentation | Fast (Haiku) |
+| **integration-lead** | Integration and quality lane: cross-layer contract register, full test run at the release commit, accepts or refuses each layer's handoff; never edits source | Frontier (Opus) |
+| **verifier** | Independent re-run of acceptance commands; classifies each claim CONFIRMED, HOLLOW, RED or COULD-NOT-RUN; never fixes | Standard (Sonnet) |
+| **librarian** | Locates one fact (a doc, decision, symbol or lesson) and returns resolved `path#Lnn` pointers; read-only | Fast (Haiku) |
+| **uiux-designer** | Screens, flows, states, accessibility and copy; writes the build contract frontend-impl implements; never edits source | Frontier (Opus) |
+| **design-director** | Visual design spec from product truth with measured targets; diagnoses an existing page before a rethink; never edits source | Frontier (Opus) |
+| **design-critic** | Independent visual QA of a rendered page against a rubric profile: PASS, REVISE or COULD-NOT-RUN; never edits | Frontier (Opus) |
 
 ## File Ownership
 
@@ -75,6 +81,8 @@ Every model, whatever its capability tier, honors one behavioral contract in thi
 | `e2e/**` | e2e-tester |
 | `infra/**`, `k8s/**`, `Dockerfile*` | infra-impl, docker-deploy |
 | `db/**`, `migrations/**`, schema files | db-specialist |
+
+The six delivery and design seats (integration-lead, verifier, librarian, uiux-designer, design-director, design-critic) own no source paths: they read, measure and write contracts or verdicts, and builders make the edits.
 
 ## Quality Gates
 

@@ -1,0 +1,232 @@
+{
+  "$comment": "Hand-authored. Pack name -> description, members (catalog ids) and requires_packs. Every component except a cited doc sits in at least one pack or in standalone with a reason. ignored_references holds known dangling references with a reason each, keyed 'from-id -> to-id'. After any change run: node .claude/skills/adopt/scripts/catalogue.mjs build && node .claude/skills/adopt/scripts/catalogue.mjs docs && node .claude/skills/adopt/scripts/catalogue.mjs check",
+  "packs": {
+    "core": {
+      "description": "The base every other pack assumes: orchestration (decide before you orchestrate, single writer), prove-with-artifacts verification, git and security discipline, the Operating Standard and its launcher, the always-loaded rules with their long-form standards, the TDD and testing-pyramid rules the tdd-workflow skill applies, the preflight gate runner the orchestration template calls, and the default hooks. It does not include the deliver skill or any builder agent.",
+      "requires_packs": [],
+      "members": [
+        "agent:architect",
+        "agent:researcher",
+        "agent:supervisor",
+        "agent:prompt-writer",
+        "agent:reviewer",
+        "agent:debugger",
+        "agent:security",
+        "agent:tester",
+        "agent:evaluator",
+        "agent:watchdog",
+        "skill:plan-feature",
+        "skill:multi-agent-orchestration",
+        "skill:commit",
+        "skill:pr",
+        "skill:review",
+        "skill:systematic-debugging",
+        "skill:tdd-workflow",
+        "skill:verification-before-completion",
+        "skill:evaluator-optimizer",
+        "skill:preflight",
+        "rule:tdd-discipline",
+        "rule:testing-pyramid",
+        "rule:ai-agent-engineering",
+        "rule:ai-orchestration-decision-gate",
+        "rule:anti-entropy",
+        "rule:context-budget",
+        "rule:database-safety",
+        "rule:depth-first-impact-analysis",
+        "rule:deterministic-review",
+        "rule:git-workflow",
+        "rule:operating-standard",
+        "rule:production-grade-code",
+        "rule:security-standards",
+        "rule:security-untrusted-content",
+        "rule:work-records",
+        "standard:operating-standard",
+        "standard:ai-agent-engineering",
+        "standard:anti-entropy",
+        "standard:depth-first-impact-analysis",
+        "standard:context-budget",
+        "standard:database-safety",
+        "standard:git-shared-checkout",
+        "standard:work-records",
+        "hook:py",
+        "hook:file-guard",
+        "hook:auto-format",
+        "hook:verification-gate",
+        "hook:session-context",
+        "hook:checkpoint",
+        "hook:git-guard",
+        "hook:dispatch-guard",
+        "asset:bin/claude-standard",
+        "asset:governance/quality-gates",
+        "asset:plans/plan-template",
+        "asset:progress/current-task",
+        "workflow:feature-flow.example"
+      ]
+    },
+    "code-quality": {
+      "description": "Path-scoped code rules for TypeScript and JavaScript sources and tests (clean architecture, complexity limits, TDD, the testing pyramid, unresolved references) and the read-only quality auditor.",
+      "requires_packs": ["core"],
+      "members": [
+        "rule:clean-architecture",
+        "rule:code-quality",
+        "rule:complexity-limits",
+        "rule:tdd-discipline",
+        "rule:testing-pyramid",
+        "rule:unresolved-references",
+        "agent:code-quality-auditor"
+      ]
+    },
+    "design": {
+      "description": "Design-system-first UI: the uiux-designer, design-director and design-critic seats, the frontend-design-system and design-director skills, and the design rules (HIG principles, the UI design loop, faithful presentation). Optional companions it points to, used where installed: pack:motion (motion-director), pack:frontend (frontend-impl, the frontend engineering rule, interactive-live-testing) and pack:delivery (the round contract template).",
+      "requires_packs": [],
+      "members": [
+        "skill:design-director",
+        "agent:design-director",
+        "agent:design-critic",
+        "agent:uiux-designer",
+        "skill:frontend-design-system",
+        "rule:hig-design-principles",
+        "rule:ui-design-loop",
+        "rule:faithful-presentation"
+      ]
+    },
+    "motion": {
+      "description": "The motion, scroll and cinematic layer on top of design: motion-director and its scene-offset tool.",
+      "requires_packs": ["design"],
+      "members": [
+        "skill:motion-director"
+      ]
+    },
+    "frontend": {
+      "description": "Building and testing the UI once it is designed: the frontend implementer, the frontend engineering rule, live Playwright testing and the end-to-end tester.",
+      "requires_packs": ["core"],
+      "members": [
+        "agent:frontend-impl",
+        "rule:frontend-engineering",
+        "skill:interactive-live-testing",
+        "agent:e2e-tester",
+        "rule:live-testing-rigor"
+      ]
+    },
+    "delivery": {
+      "description": "Multi-lane delivery from intake to closure: the deliver skill and its scripts, the integration lead and verifier, preflight gates, the review board (skill and prompt), the deliver-round workflow, the fan-out budget rule, and the opt-in ask-guard that holds quiet-hours questions while a round runs. The round engine's contract seats come with it (integration-lead, and uiux-designer from pack:design). No builder agent ships here: the builder table in deliver-round.js and the writer list in dispatch-guard.py name backend-impl, cqrs-specialist and db-specialist (pack:backend), frontend-impl (pack:frontend), and infra-impl and docker-deploy (pack:infra). Add the pack that holds your builders, or edit both lists.",
+      "requires_packs": ["core"],
+      "members": [
+        "skill:deliver",
+        "agent:integration-lead",
+        "agent:verifier",
+        "skill:preflight",
+        "skill:review-board",
+        "prompt:review-board",
+        "workflow:deliver-round",
+        "rule:fan-out-budget",
+        "hook:ask-guard"
+      ]
+    },
+    "verification": {
+      "description": "Verification that can fail: the verification checklists, the verifier, the recurring integrity sweep, and the evidence-first retire audit with its workflow.",
+      "requires_packs": [],
+      "members": [
+        "skill:verification",
+        "skill:verification-before-completion",
+        "agent:verifier",
+        "skill:verification-integrity-sweep",
+        "skill:retire-audit",
+        "workflow:retire-audit"
+      ]
+    },
+    "eng": {
+      "description": "The optional engineering-lifecycle pack: the eng orchestrator and its sixteen specialists, from scope to sync, with gates and resumable state, plus the backend-impl, frontend-impl and db-specialist agents eng-develop and eng-data dispatch and the verifier agent eng-verify runs in. Other agents the specialists name (infra-impl, docker-deploy, e2e-tester, code-quality-auditor, librarian, work-recorder) are used where installed.",
+      "requires_packs": ["core"],
+      "members": [
+        "skill:eng",
+        "agent:backend-impl",
+        "agent:frontend-impl",
+        "agent:db-specialist",
+        "agent:verifier",
+        "skill:eng-scope",
+        "skill:eng-architect",
+        "skill:eng-uiux",
+        "skill:eng-develop",
+        "skill:eng-data",
+        "skill:eng-dependency",
+        "skill:eng-test",
+        "skill:eng-debug",
+        "skill:eng-devsecops",
+        "skill:eng-telemetry",
+        "skill:eng-feedback",
+        "skill:eng-verify",
+        "skill:eng-review",
+        "skill:eng-audit",
+        "skill:eng-document",
+        "skill:eng-sync"
+      ]
+    },
+    "knowledge-base": {
+      "description": "Targeted lookups instead of reading whole indexes: the kb-nav and kb-graph-walk skills, the librarian agent, and the living code map skill.",
+      "requires_packs": [],
+      "members": [
+        "skill:kb-nav",
+        "skill:kb-graph-walk",
+        "agent:librarian",
+        "skill:codemap"
+      ]
+    },
+    "infra": {
+      "description": "The layer under the services: the infra-engineer skill, the infra-impl and docker-deploy agents, and the container image and instance naming rules.",
+      "requires_packs": [],
+      "members": [
+        "skill:infra-engineer",
+        "agent:infra-impl",
+        "agent:docker-deploy",
+        "rule:container-image-naming",
+        "rule:container-instance-naming"
+      ]
+    },
+    "backend": {
+      "description": "Backend services: the backend and api-design skills, module planning, the backend-impl, cqrs-specialist and db-specialist agents, and the route-prefix, error-observability and database-safety rules.",
+      "requires_packs": ["core"],
+      "members": [
+        "skill:backend",
+        "skill:api-design",
+        "skill:module-planning",
+        "agent:backend-impl",
+        "agent:cqrs-specialist",
+        "agent:db-specialist",
+        "rule:route-prefix-convention",
+        "rule:error-observability",
+        "rule:database-safety",
+        "standard:database-safety"
+      ]
+    },
+    "memory-and-learning": {
+      "description": "Memory across sessions and learning from mistakes: claude-mem (PROJECT_CONTEXT.md), napkin (mistakes.log), work-recording, the work-recorder agent, the work-record rule, standard, templates and reminder hook, and the cross-session progress file.",
+      "requires_packs": [],
+      "members": [
+        "skill:claude-mem",
+        "skill:napkin",
+        "skill:work-recording",
+        "agent:work-recorder",
+        "rule:work-records",
+        "standard:work-records",
+        "asset:templates/work-record",
+        "hook:work-record-and-livedoc-gate",
+        "asset:progress/current-task"
+      ]
+    },
+    "workflow-extras": {
+      "description": "Optional working styles layered on the Operating Standard: ponytail (smallest working code), caveman (compressed prose), founder-skill (a hard board review of an idea) and ralph-loop (bounded long-arc iteration).",
+      "requires_packs": [],
+      "members": [
+        "skill:ponytail",
+        "skill:caveman",
+        "skill:founder-skill",
+        "skill:ralph-loop"
+      ]
+    }
+  },
+  "standalone": {
+    "skill:adopt": "Runs from the kit against a new project; it is the copier, not a component a project needs to carry."
+  },
+  "ignored_references": {}
+}

@@ -55,7 +55,7 @@ This project uses a department-style hierarchy: a main orchestrator coordinates 
 
 Agents available (see `docs/AGENT-GUIDE.md` for when to use which, `docs/MODEL-ROUTING.md` for model tiers):
 
-`architect` `researcher` `supervisor` `prompt-writer` `backend-impl` `frontend-impl` `infra-impl` `docker-deploy` `db-specialist` `cqrs-specialist` `tester` `e2e-tester` `reviewer` `debugger` `security` `code-quality-auditor` `evaluator` `watchdog` `work-recorder`
+`architect` `researcher` `supervisor` `prompt-writer` `backend-impl` `frontend-impl` `infra-impl` `docker-deploy` `db-specialist` `cqrs-specialist` `tester` `e2e-tester` `reviewer` `debugger` `security` `code-quality-auditor` `evaluator` `watchdog` `work-recorder` `integration-lead` `verifier` `librarian` `uiux-designer` `design-director` `design-critic`
 
 ### Reasoning effort
 
@@ -71,9 +71,15 @@ Invoke with `/skill-name`. Key skills: `/plan-feature`, `/frontend-design-system
 
 Workflow skills, layered on the Operating Standard (`docs/WORKFLOW-SKILLS.md`): `/ponytail` (smallest working code), `/claude-mem` (keeps `PROJECT_CONTEXT.md` current), `/napkin` (reads and appends `mistakes.log`), `/founder-skill` (brutal board review of an idea). They compose: "use ponytail + claude-mem".
 
+Delivery, design and verification: `/deliver` (multi-lane work from intake to closure; not for a single change), `/design-director` and `/motion-director` (visual and motion direction; seat order in the design-director skill), `/preflight` (the project's fast pre-push gates on your change, before claiming COMPLETE), `/verification-integrity-sweep`, `/retire-audit`.
+
+Navigation and infrastructure: `/codemap` (query the code map before exploring, when one is installed; else Grep and Glob), `/kb-nav` and `/kb-graph-walk` (targeted queries over the project's knowledge base), `/infra-engineer` (hosts and clusters under the services).
+
+Optional eng pack (`docs/ENG-PACK.md`): `/eng` orchestrates one change through sixteen `eng-*` specialists with gates and resumable state. Use `/plan-feature` for a single change and `/deliver` for a multi-lane program; `docs/WHICH-TO-USE.md` maps each eng skill to its core counterpart.
+
 ## Work records and methodology
 
-Work records live in `docs/workrecords/work-record-YYYY-MM-DD.md`. Read at session start, update throughout. For every task: understand context, assess current state, plan (root cause, all instances, rollback), execute one verifiable change at a time, verify comprehensively (test the fix and related systems), then document.
+Work records live in `docs/workrecords/work-record-YYYY-MM-DD.md` (per-author folders once two developers write: `.claude/rules/work-records.md`). Read at session start, update throughout. For every task: understand context, assess current state, plan (root cause, all instances, rollback), execute one verifiable change at a time, verify comprehensively (test the fix and related systems), then document.
 
 **Never**: fix one instance of a systemic problem without checking all instances; declare success without verification; assume names/endpoints/configs; skip the work record; modify credentials without explicit permission.
 

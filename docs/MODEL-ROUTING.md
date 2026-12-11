@@ -22,6 +22,10 @@ The kit uses three capability tiers. The exact model names evolve; use the alias
 | security | `opus` | Missing a vulnerability is expensive; judgment quality matters most here |
 | code-quality-auditor | `opus` | Deep cross-cutting analysis and prioritization |
 | evaluator | `opus` | A weak critic is worse than no critic; judgment is the whole job |
+| integration-lead | `opus` | Accepting or refusing a cross-layer handoff gates the release; a wrong accept ships a broken contract |
+| uiux-designer | `opus` | The build contract fixes states, recovery and accessibility; a gap here reaches every user of the screen |
+| design-director | `opus` | Composing from product truth is design reasoning, where frontier capability pays off |
+| design-critic | `opus` | Like evaluator, a weak visual critic passes weak work; judgment is the whole job |
 | supervisor | `sonnet` | Coordination and synthesis, frequent calls |
 | backend-impl | `sonnet` | Implementation workhorse |
 | frontend-impl | `sonnet` | Implementation workhorse |
@@ -34,9 +38,11 @@ The kit uses three capability tiers. The exact model names evolve; use the alias
 | reviewer | `sonnet` | Frequent, structured checking |
 | debugger | `sonnet` | Root-cause analysis |
 | watchdog | `sonnet` | Continuous monitoring, runs often |
+| verifier | `sonnet` | Re-running commands and reading their output is structured checking, run after every COMPLETE claim |
 | researcher | `haiku` | High-volume search; speed and cost dominate |
 | prompt-writer | `haiku` | Short, frequent, mechanical context assembly |
 | work-recorder | `haiku` | Background documentation, runs constantly |
+| librarian | `haiku` | One-question lookups at high volume; speed and cost dominate |
 
 ## The routing principle, in one rule
 

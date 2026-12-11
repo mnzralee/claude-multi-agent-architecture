@@ -19,6 +19,32 @@ Then:
 2. **Fill in the `context/` pack.** These are blank templates describing your project's overview, architecture, code standards, and UI context. Agents read them for grounding.
 3. **Set permissions.** Adjust `.claude/settings.json` and put machine-specific allowances in `settings.local.json` (gitignored).
 
+## Adopt part of the kit
+
+You do not have to take the whole kit. There are three routes, from the most to the least:
+
+| Route | What you get | Use it when |
+|---|---|---|
+| **Whole plugin install** | Every agent, skill and plugin-mode hook, contributed without copying files (README, Option B) | You want everything and are happy to follow the kit's updates |
+| **Clone and copy** | The whole `.claude/` folder, `CLAUDE.md` and `AGENTS.md` in your project, as in "Quick setup" above | You want everything, owned and edited in your repository |
+| **`/adopt` and `catalogue.mjs`** | Only the packs or components you choose, plus everything they run, import or dispatch | The project needs a subset: a design pack for a frontend, the backend pack for a service, core alone for a small tool |
+
+The subset route works from a generated catalog of the kit. `catalogue.json` at the kit root lists every component (agents, skills, rules, hooks, workflows, prompts, standards, support files and the docs they cite) with its purpose, files, dependencies, runtime needs, `[CUSTOMIZE]` placeholders and packs; [docs/CATALOGUE.md](CATALOGUE.md) is the readable version, one table per pack. The packs are hand-authored in `.claude/skills/adopt/packs.json`; everything else is derived from the files.
+
+From the root of the new project, with the kit at `$KIT` (a clone, or an installed plugin's folder):
+
+```bash
+node "$KIT/.claude/skills/adopt/scripts/catalogue.mjs" closure pack:design          # what a pack pulls in, and pointers it leaves out
+node "$KIT/.claude/skills/adopt/scripts/catalogue.mjs" copy . pack:core pack:design --dry-run
+node "$KIT/.claude/skills/adopt/scripts/catalogue.mjs" copy . pack:core pack:design # writes only files that do not exist yet
+```
+
+The copy never overwrites: a path that exists with different content is reported as `CONFLICT` and left alone, an identical one as `SAME`. It then prints every `[CUSTOMIZE]` point the copied files carry (file and line), each prose pointer that leaves the copied set (for example a rule that names a standard you did not take), the runtime requirements with whether each was found, the self-tests you can run, and the manual steps it does not do for you, such as registering hooks in `.claude/settings.json`. Add `--with-cites` to follow prose pointers as well; for most packs that pulls in most of the kit.
+
+The `/adopt` skill (`.claude/skills/adopt/SKILL.md`) runs the whole procedure with you: it inventories the project, recommends packs with one reason each, shows the dry run and every conflict as a diff, copies on your approval, walks the placeholders one by one (filled from your project's files where they prove the value, asked otherwise), runs the copied self-tests that can run, and reports what is still open. Invoke it explicitly; it does not fire on its own.
+
+If you change the kit itself, regenerate and verify the catalog: `node .claude/skills/adopt/scripts/catalogue.mjs build`, then `docs`, then `check` (exit 0, or each FAIL line names what to fix).
+
 ## Customizing permissions
 
 Permissions are flat string arrays in `.claude/settings.json`: `allow`, `ask`, `deny`. Add what your project uses; keep the shared file safe-by-default and push broad or personal allowances to `settings.local.json`.
@@ -152,7 +178,7 @@ A carry-forward registry is also useful, listing pending items discovered mid-se
 
 ## Work-record discipline
 
-Work records under `docs/workrecords/work-record-YYYY-MM-DD.md` are the project's engineering memory.
+Work records under `docs/workrecords/work-record-YYYY-MM-DD.md` are the project's engineering memory. That flat folder is the single-developer default; once two developers write, each gets `docs/workrecords/<author>/`, and `WORK_RECORD_DIR` overrides both (`.claude/rules/work-records.md`, "Which directory").
 
 - **Append-only.** Once written, history is not rewritten. Failures and reversed decisions stay, because their context is valuable later. The only exception is completing a section a context limit cut short, with a note saying so.
 - **Narrative, not bullets.** Each entry explains why a decision was made, what alternatives were rejected, what surprised you, and what patterns emerged. A future reader should understand the reasoning, not just the diff.
@@ -185,6 +211,7 @@ To drop an agent, skill, or rule you do not need, delete its file (and remove re
 
 ## Related
 
+- `docs/CATALOGUE.md`, every pack and component, generated from `catalogue.json`
 - `docs/AGENT-GUIDE.md`, when to use which agent
 - `docs/MODEL-ROUTING.md`, model tiers and cost
 - `docs/OPERATING-STANDARD.md`, doctrine vs. capability and the portable behavioral contract

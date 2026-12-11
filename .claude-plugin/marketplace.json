@@ -9,9 +9,10 @@
   },
   "plugins": [
     {
-      "name": "claude-multi-agent-architecture",
+      "name": "agent-harness-kit",
       "source": "./",
-      "description": "Production-grade multi-agent Claude Code starter kit: 19 subagents, 19 rules, 23 skills, real hooks, a portable Operating Standard, evidence-driven orchestration discipline."
+      "version": "2.5.0",
+      "description": "Production-grade multi-agent Claude Code starter kit: 25 subagents, 29 rules, 51 skills, real hooks plus opt-in guards, a portable Operating Standard, evidence-driven orchestration discipline, multi-lane delivery, design and motion direction, an optional engineering-lifecycle (eng) pack, and an adopt skill for taking only the packs a project needs."
     }
   ]
 }

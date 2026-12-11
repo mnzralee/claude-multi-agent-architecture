@@ -1,6 +1,6 @@
 # Workflow Skills
 
-Four skills that sit on top of the Operating Standard and fix four specific default behaviours: over-built code, amnesia between sessions, repeated mistakes, and soft feedback on business ideas. They are part of the kit's standard, not a separate system: they ship in `.claude/skills/`, load with the plugin, and obey the same precedence as everything else.
+Four skills that sit on top of the Operating Standard and fix four specific default behaviors: over-built code, amnesia between sessions, repeated mistakes, and soft feedback on business ideas. They are part of the kit's standard, not a separate system: they ship in `.claude/skills/`, load with the plugin, and obey the same precedence as everything else.
 
 | Skill | Persona | Fixes | Writes |
 |---|---|---|---|
@@ -47,17 +47,17 @@ The skills are inside the kit, so installing or updating the plugin installs the
 
 ```bash
 claude plugin marketplace add /path/to/claude-multi-agent-architecture
-claude plugin install claude-multi-agent-architecture@manazir-claude-kits --scope user
+claude plugin install agent-harness-kit@manazir-claude-kits --scope user
 ```
 
 After pulling new skills into an existing install, refresh the cached copy and restart Claude Code:
 
 ```bash
 claude plugin marketplace update manazir-claude-kits
-claude plugin update claude-multi-agent-architecture@manazir-claude-kits
+claude plugin update agent-harness-kit@manazir-claude-kits
 ```
 
-Plugin skills are namespaced, so the slash form is `/claude-multi-agent-architecture:ponytail`. Naming the skill in plain words ("use ponytail") also works, because each skill's description tells Claude when to load it. A directory marketplace caches a copy of the plugin at install time; if you move the repo, run `marketplace remove` and `marketplace add` again with the new path, or the plugin fails to load with a cache-miss.
+Plugin skills are namespaced, so the slash form is `/agent-harness-kit:ponytail`. Naming the skill in plain words ("use ponytail") also works, because each skill's description tells Claude when to load it. A directory marketplace caches a copy of the plugin at install time; if you move the repo, run `marketplace remove` and `marketplace add` again with the new path, or the plugin fails to load with a cache-miss.
 
 ### Standalone, without the plugin
 
@@ -72,7 +72,7 @@ They then load as `/ponytail`, `/claude-mem`, `/napkin` and `/founder-skill`. Do
 
 ## Test prompts
 
-Run each in a fresh session and check the expected behaviour.
+Run each in a fresh session and check the expected behavior.
 
 **ponytail**
 
@@ -104,7 +104,7 @@ Expected: `mistakes.log` created with a header and an `M-001` line whose rule is
 Founder-skill: I want to build a subscription app that reminds people to drink water.
 ```
 
-Expected: the verdict first (KILL or PIVOT is likely), three ranked causes of death with early signs, the three seats, a Product, Market and Moat scorecard where every score has a reason, one seven-day test with a pass threshold, and labelled assumptions. No "great idea".
+Expected: the verdict first (KILL or PIVOT is likely), three ranked causes of death with early signs, the three seats, a Product, Market and Moat scorecard where every score has a reason, one seven-day test with a pass threshold, and labeled assumptions. No "great idea".
 
 **composition**
 
@@ -113,3 +113,10 @@ Use ponytail + claude-mem + napkin: add a /health endpoint to this API.
 ```
 
 Expected: context loaded, napkin check line, minimal endpoint, verification output, and a `PROJECT_CONTEXT.md` update block at the end.
+
+## Beyond the four
+
+The workflow skills compose with the kit's larger skills, which are documented elsewhere:
+
+- The optional eng pack (`eng` and sixteen `eng-*` specialists) runs one change through its whole lifecycle with gates and resumable state. `eng-develop` applies ponytail as its minimization lens, and `eng-sync` updates `PROJECT_CONTEXT.md` through claude-mem's format and never edits napkin's `mistakes.log`. See `docs/ENG-PACK.md`.
+- `docs/WHICH-TO-USE.md` puts each eng skill beside its core counterpart, and covers the navigation and infrastructure skills (`codemap`, `kb-nav`, `kb-graph-walk`, `infra-engineer`).

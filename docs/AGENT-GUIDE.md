@@ -25,6 +25,7 @@ Fast agents for research and documentation:
 | **researcher** | Find patterns | Understanding existing code, finding examples |
 | **prompt-writer** | Generate prompts | Before spawning implementation agents |
 | **work-recorder** | Documentation | Continuous logging throughout sessions |
+| **librarian** | Locate one fact | Another agent needs to know where a doc, decision, symbol or lesson lives, without loading indexes |
 
 ### Implementation Tier (Sonnet)
 
@@ -52,6 +53,18 @@ Agents that verify and improve code:
 | **watchdog** | Parallel safety monitor | Large refactors, multi-agent runs, drift detection |
 | **evaluator** (Opus) | Rubric-based critic | Score output against acceptance criteria before accepting |
 | **supervisor** | Coordination | Complex multi-agent tasks |
+| **verifier** | Independent verification | After any COMPLETE claim and before a round closes |
+| **integration-lead** (Opus) | Integration and quality lane | Every layer handoff, before release and closure, and as the contract seat of a round with no user-facing screen (deliver skill) |
+
+### Design Tier (Opus)
+
+Design seats that never edit application source: they write contracts, specs and verdicts, and frontend-impl does the building:
+
+| Agent | Purpose | When to Use |
+|-------|---------|-------------|
+| **uiux-designer** | UX contract | Before frontend-impl on any new or changed screen; auditing a rendered screen |
+| **design-director** | Visual design spec | A marketing page or section; a product screen after its UX contract exists; diagnosing a page before a rethink |
+| **design-critic** | Visual QA | After frontend-impl builds a design-director spec; auditing any live page |
 
 ---
 
@@ -104,6 +117,24 @@ What do you need to do?
 │
 ├─ Coordinate complex work?
 │  └─ supervisor (Sonnet)
+│
+├─ Locate one fact (where a doc, decision or symbol lives)?
+│  └─ librarian (Haiku)
+│
+├─ Confirm a COMPLETE claim independently?
+│  └─ verifier (Sonnet)
+│
+├─ Accept a layer handoff, or run the full suite at the release commit?
+│  └─ integration-lead (Opus)
+│
+├─ Design or audit a screen's flow, states, accessibility and copy?
+│  └─ uiux-designer (Opus)
+│
+├─ Compose a page's visual design, or diagnose why it looks weak?
+│  └─ design-director (Opus)
+│
+├─ Visual QA of a built page?
+│  └─ design-critic (Opus)
 │
 └─ Document work?
    └─ work-recorder (Haiku)
@@ -164,6 +195,62 @@ What do you need to do?
       ↓                          │         ↓
 5. work-recorder (document)      └── work-recorder (document)
 ```
+
+### Design Session (product screen)
+
+```
+1. uiux-designer (UX contract: content, actions, states, recovery, copy, accessibility)
+      ↓
+2. design-director (visual spec composed from the contract)
+      ↓
+3. owner's go
+      ↓
+4. frontend-impl (build to the spec)
+      ↓
+5. design-critic (visual QA: PASS / REVISE / COULD-NOT-RUN)
+      ↓
+6. uiux-designer audit or verifier (acceptance)
+```
+
+For a marketing page there is no UX contract: design-director, then the owner's go, then frontend-impl, then design-critic. To rethink an existing page, run design-director in diagnose mode first. The full table is in `.claude/skills/design-director/SKILL.md`, "Start a design session".
+
+### Multi-Lane Delivery (deliver skill)
+
+```
+1. /deliver intake and plan (scope, contracts, lanes, review-board)
+      ↓
+2. Round contract: uiux-designer for a user-facing screen, integration-lead otherwise
+      ↓
+3. reviewer critiques the contract → prompt-writer briefs → builders, one per lane
+      ↓
+4. verifier (re-runs the gate and samples revert proofs)
+      ↓
+5. Scoped review (security and the critic, a read-only type, usually reviewer, in parallel)
+      ↓
+6. integration-lead (accepts each layer's handoff; full suite at one commit)
+      ↓
+7. /deliver close (closure gate, lessons)
+```
+
+The seat order is defined in `.claude/skills/deliver/references/round.md` section 1.
+
+### Engineering Lifecycle (eng pack, optional)
+
+The optional eng pack (`docs/ENG-PACK.md`) runs one change through its lifecycle and dispatches these agents rather than adding its own:
+
+```
+eng (inline, main session) -> prompt-writer for every brief
+  eng-architect  -> researcher for lookups; architect for a fresh-context run
+  eng-audit      -> researcher, read-only, one per area
+  eng-develop    -> backend-impl or frontend-impl, bounded to a stated path set
+  eng-debug      -> debugger for diagnosis; the owner of the paths makes the fix
+  eng-devsecops  -> infra-impl (docker-deploy for images), bounded to a stated path set
+  eng-dependency -> researcher, read-only, for package triage
+  eng-verify     -> verifier, fresh context
+  eng-review     -> reviewer, fresh context
+```
+
+The other specialists run inline with no agent. The full table, with effort per skill, is `.claude/skills/eng/references/orchestration-mechanics.md` section 2. To choose between an eng skill and a core skill or agent with the same job (for example `eng-debug` against `systematic-debugging` and `debugger`), see [WHICH-TO-USE.md](WHICH-TO-USE.md).
 
 ---
 
@@ -542,6 +629,105 @@ What do you need to do?
 **What it outputs:**
 - A PASS / NEEDS_WORK / FAIL verdict
 - Per-criterion gaps and a confidence level
+
+---
+
+### verifier (Sonnet)
+
+**When to use:**
+- After any agent claims COMPLETE
+- Before a round or release closes
+
+**What it does:**
+- Re-executes the acceptance commands verbatim and reads their output
+- Proves a green could have been red (a positive control, or a revert proof in a detached worktree)
+- Never edits and never fixes
+
+**What it outputs:**
+- One classification per claim: CONFIRMED, HOLLOW, RED or COULD-NOT-RUN
+- Every EXIT line verbatim
+
+---
+
+### integration-lead (Opus)
+
+**When to use:**
+- At every layer handoff in a deliver program, and before release and closure
+- As the contract seat of a round with no user-facing screen
+
+**What it does:**
+- Owns the cross-layer contract register
+- Runs the full testing trophy at the release commit and scores the rubric by its checks
+- Never edits source
+
+**What it outputs:**
+- ACCEPTED, REFUSED or COULD-NOT-RUN per contract, with log paths
+- The round contract for a non-screen round
+
+---
+
+### librarian (Haiku)
+
+**When to use:**
+- An agent needs one fact located: where a doc, decision, symbol or prior lesson lives
+
+**What it does:**
+- Routes the question to the cheapest sufficient tier: exact-token search, the docs index and decision records, project memory, then code search
+- Answers one question only; never reasons about the caller's in-flight work
+
+**What it outputs:**
+- A short answer plus at most eight resolved `path#Lnn` pointers
+
+---
+
+### uiux-designer (Opus)
+
+**When to use:**
+- Before frontend-impl on any new or changed screen
+- Auditing a rendered screen
+
+**What it does:**
+- Designs screens, flows, states, accessibility and copy against the project's design canon
+- Renders them in Chromium and WebKit
+- Never edits application source
+
+**What it outputs:**
+- The build contract frontend-impl implements
+- Audit findings for a rendered screen, and the list of owner decisions
+
+---
+
+### design-director (Opus)
+
+**When to use:**
+- Designing a marketing page or section
+- Composing a product screen after uiux-designer has written its UX contract
+- Diagnosing an existing page before a rethink
+
+**What it does:**
+- Starts from product truth and the reader's one purpose, and explores compositions in proportion to the task
+- Measures renders with `.claude/skills/design-director/scripts/measure-page.mjs` against benchmarks and rubric profiles
+- Never edits application source; not for tokens, states or accessibility (those belong to the canon and the UX contract)
+
+**What it outputs:**
+- A visual design spec with reasons and measured targets
+- In diagnose mode, a ranked list of design problems and opportunities
+
+---
+
+### design-critic (Opus)
+
+**When to use:**
+- After frontend-impl builds a design-director spec
+- Auditing any live page
+
+**What it does:**
+- Measures the rendered page on the profile's devices and engines and reads every screenshot
+- Scores against the design-director rubric profile and, when one exists, the spec
+- Visual QA only, not acceptance; never critiques work it wrote
+
+**What it outputs:**
+- VISUAL QA PASS, REVISE or COULD-NOT-RUN, with findings
 
 ---
 
