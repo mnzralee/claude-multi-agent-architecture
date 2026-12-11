@@ -1,6 +1,6 @@
 ---
 name: cqrs-specialist
-description: Use for event-driven and CQRS work: command/outbox writes, idempotent projectors, and read-model handlers. Domain-neutral; never catches errors inside a transaction boundary.
+description: "Use for event-driven and CQRS work: command/outbox writes, idempotent projectors, and read-model handlers. Domain-neutral; never catches errors inside a transaction boundary."
 tools: Read, Edit, Write, Grep, Glob, Bash
 model: sonnet
 ---

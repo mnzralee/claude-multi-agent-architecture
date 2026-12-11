@@ -437,5 +437,5 @@ go test ./... -cover
 - `.claude/rules/production-grade-code.md`, typed errors used in failure-case tests.
 - `.claude/rules/ai-agent-engineering.md`, the "show your work" protocol that this skill operationalizes.
 - `.claude/skills/multi-agent-orchestration/SKILL.md`, agent dispatch protocol.
-- `.claude/agents/tester/AGENT.md`, agent that writes the RED commit.
-- `.claude/agents/reviewer/AGENT.md`, agent that audits the trail.
+- `.claude/agents/tester.md`, agent that writes the RED commit.
+- `.claude/agents/reviewer.md`, agent that audits the trail.

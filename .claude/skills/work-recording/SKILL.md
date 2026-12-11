@@ -17,7 +17,7 @@ Each developer has their own append-only journal directory. Write to the authori
 you write to: docs/workrecords/work-record-YYYY-MM-DD.md
 ```
 
-[CUSTOMIZE: adjust the path to match your project's docs layout. A common convention is `docs/<your-name>/workrecords/work-record-YYYY-MM-DD.md` for multi-developer projects.]
+[CUSTOMIZE: adjust the path to match your project's docs layout. Once a second developer writes, use `docs/workrecords/<author>/work-record-YYYY-MM-DD.md`, the order `.claude/rules/work-records.md` defines.]
 
 The path is determined by WHO is writing, not by which feature, service, or repo the work touched. The storytelling voice below requires first-person "I"; two developers cannot share an "I", so they cannot share a journal file. Cross-developer coordination lives at the spec, roadmap, and ADR layer, not by mingling daily journals.
 

@@ -1,6 +1,6 @@
 ---
 name: code-quality-auditor
-description: Use for deep, plan-only quality analysis: complexity, coupling, dead code, and a weighted health score with a phased remediation plan. Read-only.
+description: "Use for deep, plan-only quality analysis: complexity, coupling, dead code, and a weighted health score with a phased remediation plan. Read-only."
 tools: Read, Grep, Glob
 model: opus
 ---

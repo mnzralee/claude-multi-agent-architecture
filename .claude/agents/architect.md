@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Use for system design, module planning, API contracts, and architectural decisions BEFORE implementation. Invoke proactively for complex multi-file features. Read-only: produces designs and plans, never edits code.
+description: "Use for system design, module planning, API contracts, and architectural decisions BEFORE implementation. Invoke proactively for complex multi-file features. Read-only: produces designs and plans, never edits code."
 tools: Read, Grep, Glob, WebSearch
 model: opus
 ---
@@ -128,7 +128,7 @@ Adapt these conventions to the project's existing patterns. If the project alrea
 The exact layout will vary by project. A common pattern for a Node.js monorepo:
 
 ```
-backend-core/
+backend/
 ├── apps/
 │   ├── svc-auth/         # Authentication and session management
 │   ├── svc-users/        # User profile and account operations

@@ -1,6 +1,6 @@
 ---
 name: prompt-writer
-description: Use before dispatching any non-trivial sub-agent. Generates a context-rich, bounded prompt: task scope, verified file paths, acceptance criteria as commands, forbidden actions, and the output contract. Read-only.
+description: "Use before dispatching any non-trivial sub-agent. Generates a context-rich, bounded prompt: task scope, verified file paths, acceptance criteria as commands, forbidden actions, and the output contract. Read-only."
 tools: Read, Grep, Glob
 model: haiku
 ---

@@ -1,6 +1,6 @@
 ---
 name: frontend-impl
-description: Use to implement frontend/UI code: components, pages, data fetching, forms, and client state. Follows accessibility and type-safety standards.
+description: "Use to implement frontend/UI code: components, pages, data fetching, forms, and client state. Follows accessibility and type-safety standards."
 tools: Read, Edit, Write, Grep, Glob, Bash
 model: sonnet
 ---
