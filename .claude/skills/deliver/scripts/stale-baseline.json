@@ -1,0 +1,22 @@
+{
+ "note": "Shrink-only. A key leaves when its hit is fixed (agents.mjs stale --shrink-baseline); none is ever added by hand.",
+ "keys": [
+  "bare-commit|.claude/agents/backend-impl.md|004d0336a9e0506b",
+  "bare-commit|.claude/agents/frontend-impl.md|004d0336a9e0506b",
+  "bare-commit|.claude/agents/infra-impl.md|25bc437cc8550e89",
+  "missing-path|.claude/agents/architect.md|30d8d45ae132be57",
+  "missing-path|.claude/agents/cqrs-specialist.md|30d8d45ae132be57",
+  "missing-path|.claude/agents/e2e-tester.md|c22885d97fa21ad9",
+  "missing-path|.claude/agents/infra-impl.md|a3e5b0c952772d56",
+  "missing-path|.claude/agents/reviewer.md|30d8d45ae132be57",
+  "missing-path|.claude/skills/backend/SKILL.md|30d8d45ae132be57",
+  "missing-path|.claude/skills/backend/SKILL.md|8bf390689e4019ad",
+  "missing-path|.claude/skills/module-planning/SKILL.md|0239f2392cd35a53",
+  "missing-path|.claude/skills/module-planning/SKILL.md|02e5a83cbd8d43c4",
+  "missing-path|.claude/skills/module-planning/SKILL.md|1f88bf4c71f1b71b",
+  "missing-path|.claude/skills/ralph-loop/SKILL.md|02e5a83cbd8d43c4",
+  "missing-path|.claude/skills/ralph-loop/SKILL.md|23f97fb202b7e8b7",
+  "missing-path|.claude/skills/tdd-workflow/SKILL.md|d74e78cd33ce2c50",
+  "missing-path|.claude/skills/tdd-workflow/SKILL.md|e3f4d8e4884743ea"
+ ]
+}

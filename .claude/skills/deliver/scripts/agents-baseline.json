@@ -1,0 +1,136 @@
+{
+  "note": "bytes: agent file size when the baseline was written (wc -c). expect: model of the dispatch table, references/dispatch.md section 1. full: agents on the full agent template layout. exempt: agents not yet edited to the template (shrink-only list). Regenerate with agents.mjs budget --write-baseline.",
+  "bytes": {
+    "architect": 7058,
+    "backend-impl": 12331,
+    "code-quality-auditor": 11583,
+    "cqrs-specialist": 5279,
+    "db-specialist": 8767,
+    "debugger": 11775,
+    "design-critic": 4802,
+    "design-director": 5000,
+    "docker-deploy": 8961,
+    "e2e-tester": 6338,
+    "evaluator": 3944,
+    "frontend-impl": 13435,
+    "infra-impl": 12144,
+    "integration-lead": 4276,
+    "librarian": 4783,
+    "prompt-writer": 11436,
+    "researcher": 5200,
+    "reviewer": 9086,
+    "security": 12901,
+    "supervisor": 14502,
+    "tester": 12007,
+    "uiux-designer": 4821,
+    "verifier": 6245,
+    "watchdog": 4570,
+    "work-recorder": 12326
+  },
+  "expect": {
+    "architect": {
+      "model": "opus"
+    },
+    "backend-impl": {
+      "model": "sonnet"
+    },
+    "code-quality-auditor": {
+      "model": "opus"
+    },
+    "cqrs-specialist": {
+      "model": "sonnet"
+    },
+    "db-specialist": {
+      "model": "sonnet"
+    },
+    "debugger": {
+      "model": "sonnet"
+    },
+    "design-critic": {
+      "model": "opus"
+    },
+    "design-director": {
+      "model": "opus"
+    },
+    "docker-deploy": {
+      "model": "sonnet"
+    },
+    "e2e-tester": {
+      "model": "sonnet"
+    },
+    "evaluator": {
+      "model": "opus"
+    },
+    "frontend-impl": {
+      "model": "sonnet"
+    },
+    "infra-impl": {
+      "model": "sonnet"
+    },
+    "integration-lead": {
+      "model": "opus"
+    },
+    "librarian": {
+      "model": "haiku"
+    },
+    "prompt-writer": {
+      "model": "haiku"
+    },
+    "researcher": {
+      "model": "haiku"
+    },
+    "reviewer": {
+      "model": "sonnet"
+    },
+    "security": {
+      "model": "opus"
+    },
+    "supervisor": {
+      "model": "sonnet"
+    },
+    "tester": {
+      "model": "sonnet"
+    },
+    "uiux-designer": {
+      "model": "opus"
+    },
+    "verifier": {
+      "model": "sonnet"
+    },
+    "watchdog": {
+      "model": "sonnet"
+    },
+    "work-recorder": {
+      "model": "haiku"
+    }
+  },
+  "full": [
+    "design-critic",
+    "design-director",
+    "integration-lead",
+    "librarian",
+    "uiux-designer"
+  ],
+  "exempt": [
+    "architect",
+    "backend-impl",
+    "code-quality-auditor",
+    "cqrs-specialist",
+    "db-specialist",
+    "debugger",
+    "docker-deploy",
+    "e2e-tester",
+    "evaluator",
+    "frontend-impl",
+    "infra-impl",
+    "prompt-writer",
+    "researcher",
+    "reviewer",
+    "security",
+    "supervisor",
+    "tester",
+    "verifier",
+    "watchdog",
+    "work-recorder"
+  ]
+}

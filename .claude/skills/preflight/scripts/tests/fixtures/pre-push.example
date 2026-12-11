@@ -1,0 +1,73 @@
+#!/usr/bin/env sh
+# pre-push.example: a working three-gate pre-push hook written in the marker
+# convention preflight.mjs derives its gates from. Copy it to .husky/pre-push
+# (or .git/hooks/pre-push), then replace or add gates for your project.
+#
+# THE CONVENTION, one block per gate:
+#   echo "[pre-push] (N/M) label..."    starts gate N of M; preflight reads N and label
+#   node|bash <script> [args]           a SCRIPT gate: preflight runs the same command
+#   -eq K ]; then ... gates_skipped=    exit K means "could not look": COULD NOT MEASURE
+#   run-cluster-guard.sh, or a          a CLUSTER gate: preflight never runs it
+#     cluster_gates_skipped=$((...))
+#   a block with no script whose        a BUILT-IN gate: preflight reimplements it over
+#     label names "dash" or              the current change (the dash gate reads its
+#     "submodule pointer"                path filter from the block's `grep -zE '...'`)
+#   gate_total=M                        ends the last block
+#
+# git runs a pre-push hook with <remote name> <remote url> as arguments and one
+# "<local ref> <local sha> <remote ref> <remote sha>" line per pushed ref on
+# stdin. This example judges the first ref only. [CUSTOMIZE: loop over every
+# ref if you push several branches at once.]
+#
+# The gate scripts are this project's own. Gate 3 names a placeholder:
+# [CUSTOMIZE: scripts/check-record-hashes.mjs, a check that every 7 to 40
+# character hex token in a work record resolves to a commit; exit 0 clean,
+# 1 found, 2 could not look.] preflight reports a missing gate script as FAIL
+# ("instrument missing"), never as a pass.
+
+zero=0000000000000000000000000000000000000000
+read -r _local_ref PUSH_SHA _remote_ref PUSH_BASE || true
+[ -n "${PUSH_SHA:-}" ] || PUSH_SHA=$(git rev-parse HEAD)
+if [ "${PUSH_BASE:-$zero}" = "$zero" ]; then
+  # A new branch: judge against the upstream, else against the empty tree.
+  PUSH_BASE=$(git rev-parse -q --verify '@{u}' 2>/dev/null || git hash-object -t tree /dev/null)
+fi
+export PUSH_SHA PUSH_BASE
+gates_skipped=0
+EM=$(printf '\342\200\224')
+EN=$(printf '\342\200\223')
+
+echo "[pre-push] (1/3) em and en dash sweep..."
+dash_hits=$(git diff -z --name-only --diff-filter=d "$PUSH_BASE" "$PUSH_SHA" \
+  | grep -zv '^node_modules/' \
+  | grep -zE '\.(ts|tsx|js|jsx|md|mdx|json|yaml|yml|sol|go|mjs|cjs|txt|sh|py)$' \
+  | LC_ALL=C xargs -0 -r git grep -n -F -e "$EM" -e "$EN" "$PUSH_SHA" -- 2>/dev/null)
+if [ -n "$dash_hits" ]; then
+  printf '%s\n' "$dash_hits"
+  echo "  replace each em or en dash with a comma, colon, period or parentheses"
+  exit 1
+fi
+
+echo "[pre-push] (2/3) submodule pointers are on a remote..."
+for sub in $(git config --file .gitmodules --get-regexp 'submodule\..*\.path' 2>/dev/null | awk '{print $2}'); do
+  sha=$(git ls-tree "$PUSH_SHA" -- "$sub" | awk '{print $3}')
+  [ -n "$sha" ] || continue
+  if [ -z "$(git -C "$sub" branch -r --contains "$sha" 2>/dev/null)" ]; then
+    echo "  $sub: pointer $sha is on no remote-tracking branch; push the submodule first"
+    exit 1
+  fi
+done
+
+echo "[pre-push] (3/3) commit hashes in work records resolve..."
+node scripts/check-record-hashes.mjs
+rc=$?
+if [ "$rc" -eq 2 ]; then
+  echo "  could not look; not blocking"
+  gates_skipped=$((gates_skipped + 1))
+elif [ "$rc" -ne 0 ]; then
+  exit 1
+fi
+
+gate_total=3
+echo "[pre-push] $gate_total gates; $gates_skipped could not look"
+exit 0

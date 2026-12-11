@@ -1,0 +1,15 @@
+{
+  "note": "Project inputs for agents.mjs stale and paths (references/agent-template.md section 5). Fill the lists as the project retires names; _example shows one entry of each kind and is never read.",
+  "retired": [],
+  "rules": [],
+  "path_prefixes": [],
+  "_example": {
+    "retired": ["old-service-name"],
+    "retired_markers": "retired|stale|no longer|does not exist|never|do not",
+    "rules": [
+      { "id": "legacy-db-active", "pattern": "\\blegacydb\\b", "unless": "retired|archive|historical" },
+      { "id": "kubectl-no-sudo", "pattern": "(^|[\\s`(;|&])kubectl\\s", "unless": "sudo kubectl", "agents_only": true }
+    ],
+    "path_prefixes": ["apps/", "packages/"]
+  }
+}
