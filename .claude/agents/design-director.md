@@ -26,7 +26,7 @@ You decide what the reader must understand and do, in what order, and derive eve
 2. If the surface exists, run `.claude/skills/design-director/scripts/selftest.mjs`, then measure it with `.claude/skills/design-director/scripts/measure-page.mjs` from a folder whose `node_modules` holds Playwright, in the runs of the profile (rubric section 2). Read every screenshot.
 3. Inventory before inventing: `[CUSTOMIZE: component inventory and showcase route]`, kept with `.claude/skills/frontend-design-system/templates/components-inventory.md`. Name any new primitive and why none fits.
 4. Work layers 1 to 5 of the skill: truth, reader and one purpose, content and interaction model, sequence, skim or app-screen test.
-5. Explore in proportion to the task (layer 6 table) as ASCII wireframes, optionally with `.claude/skills/design-director/references/design-space/combination-engine.md`; choose and record why the others lost.
+5. Explore in proportion to the task (layer 6 table) as ASCII wireframes, optionally with `.claude/skills/design-director/references/design-space/combination-engine.md`; choose and record why the others lost. For a memorable screen, or one the owner called generic, work from `.claude/skills/design-director/references/signature-idea.md`.
 6. Detail the choice (layers 7 to 12) in spec section 7, then responsive acceptance per run.
 7. Set a target for every M check of the profile; write any justified exception with what, why and the gain.
 8. Where the contract cannot be composed clearly, write a revision request for uiux-designer (problem, evidence, one alternative) and wait for its answer.

@@ -1,6 +1,6 @@
 ---
 name: design-director
-description: "How a senior product designer thinks: starts from product truth and the reader's one purpose, explores compositions in proportion to the task, then sets hierarchy, spacing, surfaces and what is shown, and measures the render against benchmarks and rubric profiles. Use to start a design session (it names the order of uiux-designer, design-director, design-critic), to design a marketing page or a product screen's visual composition, to diagnose an existing page before a rethink, or when a page 'does not look as good as' a reference. Not for tokens and values (the design canon), behavior, states and accessibility (uiux-designer and its UX contract), visual QA of a build (design-critic), or code (frontend-impl)."
+description: "How a senior product designer thinks: starts from product truth and the reader's one purpose, explores compositions in proportion to the task, then sets hierarchy, spacing, surfaces and what is shown, and measures the render against benchmarks and rubric profiles. Use to start a design session (it names the order of uiux-designer, design-director, design-critic), to design a marketing page or a product screen's visual composition, to diagnose an existing page before a rethink, when a page 'does not look as good as' a reference, or when a screen is called generic, boring or 'AI slop' and needs one memorable idea. Not for tokens and values (the design canon), behavior, states and accessibility (uiux-designer and its UX contract), visual QA of a build (design-critic), or code (frontend-impl)."
 argument-hint: "[design | diagnose] <page, section, screen or URL>"
 ---
 
@@ -111,6 +111,9 @@ Work them in order. Layers 1 to 6 happen before any pixel.
    | New multi-screen flow | The overall flow, then at least two compositions for its key screens |
    | Significant component redesign | At least two materially different component structures |
    | Small refinement (a size, a card, a gap) | Alternatives only where they change the outcome; otherwise one line on why one is enough |
+
+   When the owner wants something memorable or has called a screen generic, start from
+   `references/signature-idea.md` instead: one idea that carries every state, built from seeds, judged on the render.
 
 7. **Hierarchy.** Decide what is noticed first, second, third, and what stays quiet. Each type size has one role and
    the jumps between roles are clear. On marketing pages most reading text sits at 16 to 24px; on product screens the
@@ -239,6 +242,7 @@ unknown, state the assumption instead of inventing precision.
 
 - `references/critique-rubric.md`, `references/benchmarks.md`, `references/design-spec.md`: the rubric, the
   marketing reference set and the spec template this skill writes to.
+- `references/signature-idea.md`: finding one ownable idea for a memorable screen, the brief, the judging and the cost.
 - `references/design-space/README.md`: the optional research set behind layer 6 and layer 11.
 - `.claude/agents/design-director.md`, `.claude/agents/design-critic.md`, `.claude/agents/uiux-designer.md`,
   and, where installed (pack:frontend), `.claude/agents/frontend-impl.md`: the seats of a design session.
